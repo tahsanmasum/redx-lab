@@ -250,14 +250,6 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 .pw button{position:absolute;right:5px;top:5px;height:38px;padding:0 12px;border-radius:9px;color:var(--mut);font-size:13px;font-weight:600}
 .pw button:hover{background:var(--card2);color:var(--ink)}
 .err{min-height:24px;color:var(--bad);font-size:14px;margin:4px 0 10px}
-.lg-hint{display:block;font-size:13px;color:var(--mut);margin-top:7px;line-height:1.45}
-.lg-chk{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mut);font-weight:600;margin:-2px 0 14px;cursor:pointer;user-select:none}
-.lg-chk input{width:18px;height:18px;accent-color:var(--acc);flex:none}
-.lg-who{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;margin-bottom:16px;font-size:14px;background:var(--card)}
-.lg-who b{display:block;color:var(--ink);font-weight:700;word-break:break-all}
-.lg-who span{color:var(--mut);font-size:12.5px;font-weight:600}
-.lg-who button{color:var(--acc);font-weight:700;font-size:13px;white-space:nowrap}
-.lg-who[hidden],#lgCreds[hidden]{display:none}
 .shake{animation:shake .4s var(--ease2)}
 @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 .lg-card .btn{width:100%}
@@ -274,13 +266,8 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
       <a class="logo" href="#home"><i><svg viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></i><span>Red<b>X</b></span></a>
       <h1>Admin sign in</h1>
       <p>Sign in to see the lab live and control the device.</p>
-      <div class="lg-who" id="lgWho" hidden><div><span>Signed in as</span><b id="lgWhoEmail"></b></div><button type="button" id="lgSwitch">Use another account</button></div>
-      <div id="lgCreds">
-        <label class="fld"><span>Email</span><input class="inp" id="lgUser" name="email" type="email" autocomplete="username" inputmode="email" required></label>
-        <label class="fld"><span>Password</span><span class="pw"><input class="inp" id="lgPass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lgShow" aria-label="Show password">Show</button></span></label>
-      </div>
-      <label class="fld"><span>Device key</span><span class="pw"><input class="inp" id="lgKey" name="device-key" type="password" autocomplete="off" spellcheck="false"><button type="button" id="lgKeyShow" aria-label="Show device key">Show</button></span><small class="lg-hint" id="lgKeyHint">The DEVICE_KEY from the ESP32's secrets.h. It never leaves this browser.</small></label>
-      <label class="lg-chk"><input type="checkbox" id="lgRemember"> Remember the device key on this browser</label>
+      <label class="fld"><span>Username</span><input class="inp" id="lgUser" name="username" autocomplete="username" required></label>
+      <label class="fld"><span>Password</span><span class="pw"><input class="inp" id="lgPass" name="password" type="password" autocomplete="current-password" required><button type="button" id="lgShow" aria-label="Show password">Show</button></span></label>
       <div class="err" id="lgErr" role="alert"></div>
       <button class="btn btn-p" id="lgBtn" type="submit">Sign in</button>
       <a class="back" href="#home">← Back to home</a>
@@ -539,22 +526,21 @@ td.t{font-family:var(--fm);font-size:13px;white-space:nowrap;color:var(--mut)}
     <section class="pane" id="pane-settings">
       <div class="grid2">
         <form class="card" id="setForm" novalidate>
-          <h3>Connection</h3><p class="h3s">Must match the values in the ESP32's secrets.h</p>
+          <h3>Connection</h3><p class="h3s">Must match the values in ESP32.ino</p>
           <label class="fld"><span>Device ID</span><input class="inp mono" id="sId" maxlength="40" autocomplete="off"></label>
           <label class="fld"><span>Broker (WebSocket, TLS)</span><input class="inp mono" id="sBroker" autocomplete="off"></label>
           <h3 style="margin-top:22px">Zone names</h3><p class="h3s">What each flame eye points at, left to right</p>
           <div class="frow" id="sZones"></div>
           <button class="btn btn-p" type="submit" style="width:100%;margin-top:6px">Save settings</button>
-          <p class="hint" style="margin:12px 0 0">Saved to your RedX account. Changing the device ID asks for the device key again, because the encryption key depends on it.</p>
+          <p class="hint" style="margin:12px 0 0">Changing the device ID signs you out, because the encryption key depends on it.</p>
         </form>
         <div class="card">
           <h3>Alerts in this browser</h3><p class="h3s">Stored on this device only</p>
           <div class="sw"><div><strong>Siren sound on alarm</strong><p>Plays in this tab until you silence or acknowledge.</p></div><label class="tog"><input type="checkbox" id="sSiren"><span></span><b class="sr">Siren sound on alarm</b></label></div>
           <div class="sw"><div><strong>System notifications</strong><p id="notifTxt">Pop-up on this computer or phone when an alarm starts.</p></div><button class="btn btn-g btn-s" id="sNotif" type="button">Enable</button></div>
           <div class="sw"><div><strong>Demo data</strong><p>Fake readings for presenting without the device.</p></div><label class="tog"><input type="checkbox" id="sDemo"><span></span><b class="sr">Demo data</b></label></div>
-          <div class="sw"><div><strong>Account</strong><p id="acctTxt">Not signed in.</p></div></div>
-          <div class="sw"><div><strong>Cloud history</strong><p id="cloudTxt">Events are encrypted in this browser before they are saved to your account.</p></div></div>
-          <div class="sw" style="border:0"><div><strong>Sign out</strong><p>Signs you out and removes the device key from this browser.</p></div><button class="btn btn-g btn-s" id="logout" type="button">Sign out</button></div>
+          <div class="sw"><div><strong>Cloud history</strong><p id="cloudTxt">Checking…</p></div></div>
+          <div class="sw" style="border:0"><div><strong>Sign out</strong><p>Clears the encryption key from this tab.</p></div><button class="btn btn-g btn-s" id="logout" type="button">Sign out</button></div>
         </div>
       </div>
     </section>
@@ -575,18 +561,14 @@ td.t{font-family:var(--fm);font-size:13px;white-space:nowrap;color:var(--mut)}
 'use strict';
 /* ====================== CONFIG — must match ESP32.ino ====================== */
 const DEFAULTS = {
-  deviceId: (window.REDX_DEFAULTS && window.REDX_DEFAULTS.deviceId) || 'rgs-lab-dz11v4',
+  deviceId: 'rgs-lab-dz11v4',
   broker: 'wss://broker.hivemq.com:8884/mqtt',
   zones: ['Bench 1', 'Bench 2', 'Bench 3', 'Bench 4', 'Charging'],
   siren: true,
   demo: false
 };
-/* Firebase: Authentication for sign-in, Firestore for settings + encrypted history.
-   Fill in firebase-config.js. The web config is public by design; the Firestore
-   rules (firestore.rules) are what keep each account's data private. */
-const FB_VER = '13.4.0';
-const FB_CFG = window.REDX_FIREBASE || null;
-const fbConfigured = !!(FB_CFG && FB_CFG.apiKey && FB_CFG.projectId && !/YOUR_|PASTE_/i.test(FB_CFG.apiKey + FB_CFG.projectId));
+// SHA-256 of "admin:12345678" — the password itself is never stored in this file
+const LOGIN_HASH = '4a5afc6a96b43901088eafb3487073444ab492ed53df37ccfa938e25ed0eb279';
 const ZONE_CODES = ['D5', 'D4', 'D3', 'D2', 'D1'];
 const LV = { NORMAL: 'ok', NOTICE: 'info', FAULT: 'fault', WARNING: 'warn', ALARM: 'bad' };
 let TH = { m135w: 250, m2w: 300, m2a: 700, dw: 300, da: 800, heat: 40, dry: 30 };
@@ -635,105 +617,76 @@ async function openEnv(text) {
   return JSON.parse(dec.decode(pt));
 }
 
-/* =============================== FIREBASE ================================ */
-let fb = null, fbUser = null, fbInit = null, cloudKc = null, cloudKcDev = null, kcChecked = false;
-function fbLoad() {
-  if (fbInit) return fbInit;
-  fbInit = (async () => {
-    if (!fbConfigured) throw Object.assign(new Error('Firebase is not configured'), { code: 'redx/no-config' });
+/* ============================ CLOUD HISTORY ============================== */
+/* Firebase is used only as an event store (Cloud Firestore). No sign-in, no users.
+   Path: devices/{deviceId}/events/{id}. Each record = { t, v, iv, d, at } where d is the
+   event (level, reason, zone) encrypted with the dashboard key, so the database never
+   holds readable lab data. firestore.rules allow adding records only: no edits, no deletes. */
+const FB_VER = '13.4.0';
+const FB_CFG = window.REDX_FIREBASE || null;
+const fbConfigured = !!(FB_CFG && FB_CFG.apiKey && FB_CFG.projectId && !/YOUR_|PASTE_/i.test(FB_CFG.apiKey + FB_CFG.projectId));
+let fs = null, fsInit = null, cloudLoadedFor = null;
+function cloudTxt(t) { const e = document.getElementById('cloudTxt'); if (e) e.textContent = t; }
+function fsLoad() {
+  if (fsInit) return fsInit;
+  fsInit = (async () => {
+    if (!fbConfigured) throw Object.assign(new Error('not configured'), { code: 'redx/no-config' });
     const base = `https://www.gstatic.com/firebasejs/${FB_VER}/`;
-    const [ap, au, fs] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-auth.js'), import(base + 'firebase-firestore.js')]);
+    const [ap, f] = await Promise.all([import(base + 'firebase-app.js'), import(base + 'firebase-firestore.js')]);
     const app = ap.initializeApp(FB_CFG);
-    const auth = au.getAuth(app);
-    const db = fs.getFirestore(app);
-    await auth.authStateReady();
-    fbUser = auth.currentUser;
-    fb = { app, auth, db, au, fs };
-    au.onAuthStateChanged(auth, u => {
-      const was = fbUser; fbUser = u;
-      if (was && !u && !views.home.classList.contains('on')) { dropKey(); location.hash = '#login'; }
-    });
-    return fb;
+    fs = { db: f.getFirestore(app), f };
+    return fs;
   })();
-  fbInit.catch(() => { fbInit = null; });
-  return fbInit;
+  fsInit.catch(() => { fsInit = null; });
+  return fsInit;
 }
-const userDoc = () => fb.fs.doc(fb.db, 'users', fbUser.uid);
-const evCol = () => fb.fs.collection(fb.db, 'users', fbUser.uid, 'events');
-const dkSlot = () => 'rgs.dk.' + cfg.deviceId;
+const evCol = () => fs.f.collection(fs.db, 'devices', cfg.deviceId, 'events');
+const evKey = e => `${e.t}|${e.lv}|${e.rs}`;
 function cloudErr(e, what) {
   const code = (e && e.code) || '';
-  const msg = code === 'permission-denied' ? 'Firestore refused the request. Publish firestore.rules (see DEPLOY.md).'
-    : code === 'unavailable' ? 'Offline. Cloud history will sync when the connection is back.'
-    : `${what || 'Cloud sync'} failed${code ? ' (' + code + ')' : ''}.`;
-  const t = document.getElementById('cloudTxt'); if (t) t.textContent = msg;
-  console.warn('[cloud]', what, e);
+  cloudTxt(code === 'redx/no-config' ? 'Not set up. Fill in firebase-config.js to keep events in Firebase.'
+    : code === 'permission-denied' ? 'Firestore refused the request. Publish firestore.rules (see DEPLOY.md).'
+    : code === 'unavailable' ? 'Offline. New events will be saved when the connection is back.'
+    : `${what} failed${code ? ' (' + code + ')' : ''}.`);
+  if (code !== 'redx/no-config') console.warn('[cloud]', what, e);
 }
-async function loadCloudSettings() {
-  const snap = await fb.fs.getDoc(userDoc());
-  if (!snap.exists()) { await saveCloudSettings(); return; }
-  const x = snap.data();
-  if (typeof x.deviceId === 'string' && /^[A-Za-z0-9_-]{3,40}$/.test(x.deviceId)) cfg.deviceId = x.deviceId;
-  if (typeof x.broker === 'string' && /^wss?:\/\/.+/.test(x.broker)) cfg.broker = x.broker;
-  if (Array.isArray(x.zones) && x.zones.length === 5) cfg.zones = x.zones.map((z, i) => String(z || ZONE_CODES[i]).slice(0, 24));
-  if (typeof x.siren === 'boolean') cfg.siren = x.siren;
-  cloudKc = typeof x.kc === 'string' ? x.kc : null;
-  cloudKcDev = typeof x.kcDev === 'string' ? x.kcDev : null;
-  saveCfg();
-}
-async function saveCloudSettings(extra) {
-  if (!fb || !fbUser) return;
-  await fb.fs.setDoc(userDoc(), Object.assign({ deviceId: cfg.deviceId, broker: cfg.broker, zones: cfg.zones.slice(0, 5), siren: !!cfg.siren, updatedAt: fb.fs.serverTimestamp() }, extra || {}), { merge: true });
-}
-function saveCloudSettingsQuiet() { saveCloudSettings().catch(e => cloudErr(e, 'Saving settings')); }
-async function rememberKeyCheck() {
-  // after the first message from the device decrypts, store an encrypted marker so a wrong key is caught at sign-in
-  if (kcChecked || !fb || !fbUser || cfg.demo) return;
-  kcChecked = true;
-  if (cloudKc && cloudKcDev === cfg.deviceId) return;
-  try { const kc = await seal({ dev: cfg.deviceId, ok: 1 }); await saveCloudSettings({ kc, kcDev: cfg.deviceId }); cloudKc = kc; cloudKcDev = cfg.deviceId; }
-  catch (e) { kcChecked = false; cloudErr(e, 'Saving key check'); }
-}
-const evKey = e => `${e.t}|${e.lv}|${e.rs}`;
 async function cloudSaveEvent(ev) {
-  if (!fb || !fbUser || !aesKey || cfg.demo) return;
+  if (cfg.demo || !aesKey || !fbConfigured) return;
+  let ref = null;
   try {
+    await fsLoad();
     const id = hex(await sha256(`${cfg.deviceId}|${evKey(ev)}`)).slice(0, 32);
-    const env = JSON.parse(await seal({ lv: ev.lv, rs: ev.rs, z: ev.z, dev: cfg.deviceId }));
-    await fb.fs.setDoc(fb.fs.doc(evCol(), id), { t: Math.round(ev.t), v: 1, iv: env.iv, d: env.d, at: fb.fs.serverTimestamp() });
-    const c = document.getElementById('cloudTxt'); if (c) c.textContent = 'Synced. Events are encrypted in this browser before they are saved.';
-  } catch (e) { cloudErr(e, 'Saving event'); }
+    ref = fs.f.doc(evCol(), id);
+    const env = JSON.parse(await seal({ lv: ev.lv, rs: ev.rs, z: ev.z }));
+    await fs.f.setDoc(ref, { t: Math.round(ev.t), v: 1, iv: env.iv, d: env.d, at: fs.f.serverTimestamp() });
+    cloudTxt('Saving events to Firebase. Records are encrypted before they leave this browser.');
+  } catch (e) {
+    // the same event saved from another open tab already exists; records cannot be overwritten
+    if (e && e.code === 'permission-denied' && ref) { try { if ((await fs.f.getDoc(ref)).exists()) return; } catch (x) {} }
+    cloudErr(e, 'Saving event');
+  }
 }
 async function cloudLoadEvents() {
-  if (!fb || !fbUser || !aesKey) return;
+  if (!aesKey) return;
+  if (!fbConfigured) { cloudErr({ code: 'redx/no-config' }); return; }
   try {
-    const snap = await fb.fs.getDocs(fb.fs.query(evCol(), fb.fs.orderBy('t', 'desc'), fb.fs.limit(300)));
+    await fsLoad();
+    const snap = await fs.f.getDocs(fs.f.query(evCol(), fs.f.orderBy('t', 'desc'), fs.f.limit(300)));
     const seen = new Set(events.map(evKey));
-    let added = 0, skipped = 0;
+    let skipped = 0;
     for (const d of snap.docs) {
       const x = d.data();
       try {
         const ev = await openEnv(JSON.stringify({ iv: x.iv, d: x.d }));
-        if (ev.dev && ev.dev !== cfg.deviceId) { skipped++; continue; }
         const e = { t: x.t, lv: ev.lv, rs: ev.rs, z: ev.z };
-        if (!seen.has(evKey(e))) { events.push(e); seen.add(evKey(e)); added++; }
+        if (!seen.has(evKey(e))) { events.push(e); seen.add(evKey(e)); }
       } catch (err) { skipped++; }
     }
     events.sort((a, b) => b.t - a.t); if (events.length > 300) events.length = 300;
     store.set('rgs.events', events); renderEvents();
-    const c = document.getElementById('cloudTxt');
-    if (c) c.textContent = `Synced ${snap.size} event${snap.size === 1 ? '' : 's'} from your account` + (skipped ? ` (${skipped} from another device key hidden).` : '.');
+    cloudLoadedFor = cfg.deviceId;
+    cloudTxt(`Connected. ${snap.size} event${snap.size === 1 ? '' : 's'} in Firebase for this device` + (skipped ? ` (${skipped} saved with another password are hidden).` : '.'));
   } catch (e) { cloudErr(e, 'Loading history'); }
-}
-async function cloudClearEvents() {
-  if (!fb || !fbUser) return;
-  try {
-    for (let round = 0; round < 40; round++) {
-      const snap = await fb.fs.getDocs(fb.fs.query(evCol(), fb.fs.limit(400)));
-      if (snap.empty) break;
-      const b = fb.fs.writeBatch(fb.db); snap.docs.forEach(d => b.delete(d.ref)); await b.commit();
-    }
-  } catch (e) { cloudErr(e, 'Clearing history'); }
 }
 
 /* ================================= ROUTER ================================ */
@@ -781,7 +734,7 @@ document.addEventListener('click', e => {
   const top = e.target.closest('[data-top]');
   if (top && views.home.classList.contains('on')) { e.preventDefault(); history.replaceState(null, '', '#home'); if (lenis) lenis.scrollTo(0, { duration: 1.6 }); else window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   const d = e.target.closest('[data-dash]');
-  if (d) { e.preventDefault(); location.hash = '#dashboard'; }
+  if (d) { e.preventDefault(); location.hash = (aesKey || sess.get('rgs.k')) ? '#dashboard' : '#login'; }
 });
 
 /* ================================= AUDIO ================================= */
@@ -892,89 +845,47 @@ function initLogin() {
       box.appendChild(e);
     }
     $('#lgShow').addEventListener('click', () => { const p = $('#lgPass'); const sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; $('#lgShow').textContent = sh ? 'Hide' : 'Show'; });
-    $('#lgKeyShow').addEventListener('click', () => { const p = $('#lgKey'); const sh = p.type === 'password'; p.type = sh ? 'text' : 'password'; $('#lgKeyShow').textContent = sh ? 'Hide' : 'Show'; });
-    $('#lgSwitch').addEventListener('click', async () => { try { if (fb) await fb.au.signOut(fb.auth); } catch (e) {} fbUser = null; dropKey(); loginUi(); });
     $('#loginForm').addEventListener('submit', doLogin);
   }
-  $('#lgErr').textContent = !hasCrypto ? 'Open this page over https://. Browsers block encryption on plain http.'
-    : !fbConfigured ? 'Firebase is not set up yet. Fill in firebase-config.js (see DEPLOY.md).' : '';
-  loginUi();
+  $('#lgErr').textContent = hasCrypto ? '' : 'Open this page over https:// (or from your computer as a file). Browsers block encryption on plain http.';
+  setTimeout(() => $('#lgUser').focus(), 50);
 }
-function loginUi() {
-  const signed = !!fbUser;
-  $('#lgWho').hidden = !signed; $('#lgCreds').hidden = signed;
-  $('#lgUser').required = $('#lgPass').required = !signed;
-  if (signed) $('#lgWhoEmail').textContent = fbUser.email || fbUser.uid;
-  setTimeout(() => (signed ? $('#lgKey') : $('#lgUser')).focus(), 50);
-  if (!signed && fbConfigured && hasCrypto) fbLoad().then(() => { if (fbUser && !$('#lgCreds').hidden) loginUi(); }).catch(() => {});
-}
-const AUTH_MSG = {
-  'auth/invalid-credential': 'Wrong email or password.', 'auth/wrong-password': 'Wrong email or password.',
-  'auth/user-not-found': 'Wrong email or password.', 'auth/invalid-email': 'That email address is not valid.',
-  'auth/user-disabled': 'This account is disabled.', 'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.',
-  'auth/network-request-failed': 'No connection to Firebase. Check your internet.', 'auth/unauthorized-domain': 'This website is not in Firebase Authentication > Settings > Authorized domains.',
-  'auth/operation-not-allowed': 'Email/Password sign-in is not enabled in Firebase Authentication.', 'auth/invalid-api-key': 'The apiKey in firebase-config.js is wrong.',
-  'redx/no-config': 'Firebase is not set up yet. Fill in firebase-config.js (see DEPLOY.md).'
-};
 async function doLogin(e) {
   e.preventDefault();
   audio();
   const err = $('#lgErr'), form = $('#loginForm'), btn = $('#lgBtn');
-  const u = $('#lgUser').value.trim(), p = $('#lgPass').value, dk = $('#lgKey').value, remember = $('#lgRemember').checked;
-  const fail = msg => { err.textContent = msg; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); btn.disabled = false; btn.textContent = 'Sign in'; };
-  if (!hasCrypto) return fail('Encryption is unavailable here. Use https://.');
-  if (!fbConfigured) return fail(AUTH_MSG['redx/no-config']);
+  const u = $('#lgUser').value.trim().toLowerCase(), p = $('#lgPass').value.trim();
+  const fail = msg => { err.textContent = msg; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); };
+  if (!hasCrypto) return fail('Encryption is unavailable here. Use https:// or open the file directly.');
   if (Date.now() < lockUntil) return fail(`Too many attempts. Try again in ${Math.ceil((lockUntil - Date.now()) / 1000)} s.`);
-  if (!fbUser && (!u || !p)) return fail('Enter your email and password.');
-  if (!dk) return fail('Enter the device key.');
-  btn.disabled = true; btn.textContent = 'Signing in…'; err.textContent = '';
-  try {
-    const f = await fbLoad();
-    if (!fbUser) { await f.au.signInWithEmailAndPassword(f.auth, u, p); fbUser = f.auth.currentUser; }
-    await loadCloudSettings(); settingsLoaded = true;
-  } catch (x) {
+  if (!u || !p) return fail('Enter both username and password.');
+  btn.disabled = true; btn.textContent = 'Checking…';
+  const ok = hex(await sha256(`${u}:${p}`)) === LOGIN_HASH;
+  if (!ok) {
+    btn.disabled = false; btn.textContent = 'Sign in';
     fails++; if (fails >= 5) { lockUntil = Date.now() + 30000; fails = 0; }
-    console.warn('[auth]', x);
-    return fail(AUTH_MSG[x && x.code] || (x && x.code === 'permission-denied' ? 'Signed in, but Firestore refused access. Publish firestore.rules (see DEPLOY.md).' : `Sign-in failed${x && x.code ? ' (' + x.code + ')' : ''}.`));
+    return fail('Wrong username or password.');
   }
-  const kb = await keyBytes(cfg.deviceId, dk);
+  fails = 0;
+  const kb = await keyBytes(cfg.deviceId, p);
+  sess.set('rgs.k', b64(kb)); sess.set('rgs.u', u);
   aesKey = await importKey(kb);
-  if (cloudKc && cloudKcDev === cfg.deviceId) {
-    try { await openEnv(cloudKc); } catch (x) {
-      aesKey = null; fails++; loginUi();
-      return fail('Wrong device key. It must match DEVICE_KEY in the ESP32 secrets.h.');
-    }
-  }
-  fails = 0; kcChecked = false;
-  sess.set('rgs.k', b64(kb));
-  if (remember) store.set(dkSlot(), b64(kb)); else { try { localStorage.removeItem(dkSlot()); } catch (x) {} }
-  $('#lgPass').value = ''; $('#lgKey').value = '';
+  $('#lgPass').value = '';
   btn.disabled = false; btn.textContent = 'Sign in';
   if (location.hash === '#dashboard') route(); else location.hash = '#dashboard';
   setTimeout(() => { if (!views.dashboard.classList.contains('on')) { stopLenis(); show('dashboard'); window.scrollTo(0, 0); initDash(); } }, 300);
 }
-let settingsLoaded = false;
 async function restoreSession() {
-  if (!hasCrypto || !fbConfigured) return false;
-  try { await fbLoad(); } catch (e) { return false; }
-  if (!fbUser) { aesKey = null; return false; }
-  if (!settingsLoaded) { try { await loadCloudSettings(); settingsLoaded = true; } catch (e) { cloudErr(e, 'Loading settings'); } }
-  if (aesKey) return true;                 // key entered this visit (works even where browser storage is blocked)
-  const k = sess.get('rgs.k') || store.get(dkSlot(), null);
-  if (!k) return false;
-  try { aesKey = await importKey(unb64(k)); } catch (e) { sess.clear(); return false; }
+  if (aesKey) return true;                 // signed in this visit (works even where browser storage is blocked)
+  const k = sess.get('rgs.k');
+  if (!k || !hasCrypto) return false;
+  if (!aesKey) { try { aesKey = await importKey(unb64(k)); } catch (e) { sess.clear(); return false; } }
   return true;
 }
-function dropKey() {
-  sess.clear(); aesKey = null; siren(false); kcChecked = false; settingsLoaded = false;
-  try { localStorage.removeItem(dkSlot()); } catch (e) {}
+function logout() {
+  sess.clear(); aesKey = null; siren(false);
   if (client) { try { client.end(true); } catch (e) {} client = null; }
   stopDemo();
-}
-async function logout() {
-  dropKey();
-  try { if (fb) await fb.au.signOut(fb.auth); } catch (e) {}
-  fbUser = null;
   location.hash = '#home';
 }
 
@@ -1001,9 +912,7 @@ function initDash() {
   makeCharts();
   if (cfg.demo) startDemo(); else connect();
   tickStatus();
-  $('#acctTxt').textContent = fbUser ? `Signed in as ${fbUser.email || fbUser.uid}` : 'Not signed in.';
-  buildSettings(); buildZones(); renderEvents();
-  cloudLoadEvents();
+  if (cloudLoadedFor !== cfg.deviceId) cloudLoadEvents();
 }
 
 function buildZones() {
@@ -1014,13 +923,13 @@ function zoneLabel(i) { return i >= 0 && i < 5 ? `${cfg.zones[i]} (${ZONE_CODES[
 function bindDash() {
   $$('.tab').forEach(t => t.addEventListener('click', () => selectTab(t.dataset.tab)));
   $('#logout').addEventListener('click', logout); $('#logout2').addEventListener('click', logout);
-  $('#sirenBtn').addEventListener('click', () => { cfg.siren = !cfg.siren; saveCfg(); saveCloudSettingsQuiet(); $('#sirenBtn').setAttribute('aria-pressed', cfg.siren); $('#sirenBtn').textContent = cfg.siren ? 'Siren on' : 'Siren off'; $('#sSiren').checked = cfg.siren; audio(); updateSiren(); });
+  $('#sirenBtn').addEventListener('click', () => { cfg.siren = !cfg.siren; saveCfg(); $('#sirenBtn').setAttribute('aria-pressed', cfg.siren); $('#sirenBtn').textContent = cfg.siren ? 'Siren on' : 'Siren off'; $('#sSiren').checked = cfg.siren; audio(); updateSiren(); });
   $('#alSil').addEventListener('click', () => { mutedLocal = true; updateSiren(); sendCmd('silence'); });
   $('#alAck').addEventListener('click', () => { mutedLocal = true; updateSiren(); sendCmd('ack'); });
   $$('#relSeg button').forEach(b => b.addEventListener('click', () => sendCmd('relay', { mode: b.dataset.rm })));
   $$('.flt button').forEach(b => b.addEventListener('click', () => { evFilter = b.dataset.f; $$('.flt button').forEach(x => x.setAttribute('aria-pressed', x === b)); renderEvents(); }));
   $('#evCsv').addEventListener('click', exportCsv);
-  $('#evClear').addEventListener('click', () => confirmBox('Clear the event log?', 'This deletes the history in this browser and in your RedX account.', 'Clear', () => { events = []; store.set('rgs.events', events); renderEvents(); cloudClearEvents(); }));
+  $('#evClear').addEventListener('click', () => confirmBox('Clear the event log?', 'This clears the log in this browser only. Records kept in Firebase are not deleted.', 'Clear', () => { events = []; store.set('rgs.events', events); renderEvents(); }));
   $('#dvInfo').addEventListener('click', () => sendCmd('info'));
   $('#dvTest').addEventListener('click', () => sendCmd('test'));
   $('#dvRecal').addEventListener('click', () => confirmBox('Recalibrate the air sensors?', 'Only do this when the lab air is clean. Current readings become the new zero for MQ-135, MQ-2 and smoke.', 'Recalibrate', () => sendCmd('recal')));
@@ -1030,7 +939,7 @@ function bindDash() {
   $$('input[name=ipm]').forEach(r => r.addEventListener('change', () => { $('#wfStatic').hidden = ipMode() !== 'static'; }));
   $('#wfForm').addEventListener('submit', submitWifi);
   $('#setForm').addEventListener('submit', saveSettings);
-  $('#sSiren').addEventListener('change', e => { cfg.siren = e.target.checked; saveCfg(); saveCloudSettingsQuiet(); $('#sirenBtn').setAttribute('aria-pressed', cfg.siren); $('#sirenBtn').textContent = cfg.siren ? 'Siren on' : 'Siren off'; updateSiren(); });
+  $('#sSiren').addEventListener('change', e => { cfg.siren = e.target.checked; saveCfg(); $('#sirenBtn').setAttribute('aria-pressed', cfg.siren); $('#sirenBtn').textContent = cfg.siren ? 'Siren on' : 'Siren off'; updateSiren(); });
   $('#sDemo').addEventListener('change', e => { cfg.demo = e.target.checked; saveCfg(); resetLive(); if (cfg.demo) { if (client) { try { client.end(true); } catch (x) {} client = null; } startDemo(); } else { stopDemo(); connect(); } });
   $('#sNotif').addEventListener('click', async () => {
     if (!('Notification' in window)) { toast('This browser does not support notifications.', 'warn'); return; }
@@ -1083,7 +992,6 @@ async function onMessage(t, payload) {
   let d;
   try { d = await openEnv(text); decryptFails = 0; }
   catch (e) { decryptFails++; tickStatus(); return; }
-  rememberKeyCheck();
   if (kind === 'telemetry') applyTelemetry(d);
   else if (kind === 'event') addEvent(d);
   else if (kind === 'reply') handleReply(d);
@@ -1211,7 +1119,7 @@ function tickStatus() {
   let dText, dCls;
   const age = lastSeen ? (Date.now() - lastSeen) / 1000 : Infinity;
   if (cfg.demo) { dText = 'Demo data'; dCls = 'warn'; bText = 'Demo mode · no broker'; bCls = 'warn'; }
-  else if (decryptFails > 2) { dText = "Can't decrypt — check device ID / device key"; dCls = 'bad'; }
+  else if (decryptFails > 2) { dText = "Can't decrypt — check device ID / password"; dCls = 'bad'; }
   else if (age < 8) { dText = 'Device online'; dCls = 'ok'; }
   else if (lastSeen && age < 60) { dText = `No data for ${Math.floor(age)} s`; dCls = 'warn'; }
   else if (devOnline === false) { dText = 'Device offline'; dCls = 'bad'; }
@@ -1349,15 +1257,9 @@ function saveSettings(e) {
   if (!/^wss?:\/\/.+/.test(br)) { toast('Broker must start with wss:// (or ws:// for local testing).', 'bad'); return; }
   const zones = $$('#sZones input').map(i => i.value.trim() || ZONE_CODES[+i.dataset.zi]);
   const idChanged = id !== cfg.deviceId, brChanged = br !== cfg.broker;
-  const oldSlot = dkSlot();
   cfg.deviceId = id; cfg.broker = br; cfg.zones = zones; saveCfg();
-  saveCloudSettingsQuiet();
   buildZones(); renderEvents(); renderInfo(); if (T) renderLive();
-  if (idChanged) {
-    try { localStorage.removeItem(oldSlot); } catch (x) {}
-    toast('Device ID changed. Enter the device key for the new device.', 'warn');
-    setTimeout(() => { dropKey(); location.hash = '#login'; }, 900); return;
-  }
+  if (idChanged) { toast('Device ID changed. Sign in again to rebuild the encryption key.', 'warn'); setTimeout(logout, 900); return; }
   if (brChanged && !cfg.demo) { resetLive(); connect(); }
   toast('Settings saved.', 'ok');
 }

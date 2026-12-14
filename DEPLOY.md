@@ -4,47 +4,56 @@ You will do this once, in this order:
 
 | Part | Where | Time |
 |---|---|---|
-| 1 | ESP32: set your keys and upload | 10 min |
-| 2 | Firebase: project, sign-in, database, rules | 15 min |
+| 1 | ESP32: upload the firmware | 10 min |
+| 2 | Firebase: project + Firestore database for the event history | 10 min |
 | 3 | GitHub: push the repo | 5 min |
 | 4 | Vercel: import and deploy | 5 min |
-| 5 | Firebase: allow your Vercel domain | 2 min |
-| 6 | First sign-in and checks | 5 min |
+| 5 | Open the dashboard and check | 5 min |
+
+Firebase is used **only** to keep the event records. There are no Firebase accounts or sign-in — the dashboard keeps its own admin login.
 
 ---
 
 ## Part 1 — ESP32
 
-1. Open `firmware/ESP32/` on your computer.
-2. Copy `secrets.example.h` and rename the copy to **`secrets.h`** (same folder).
-3. Edit `secrets.h`:
+1. Open `firmware/ESP32/ESP32.ino` in Arduino IDE. Board **ESP32 Dev Module** (upload speed 115200 if uploads fail).
+2. At the top of the file you can see:
    ```c
-   #define RGS_DEVICE_ID   "redx-lab-7q4m2k"        // your own, hard to guess
-   #define RGS_DEVICE_KEY  "a-long-private-key-123"  // 12+ characters, you will type this on the dashboard
-   #define RGS_AP_PASS     "my-hotspot-pass"         // 8+ characters
+   static const char* DEVICE_ID      = "rgs-lab-dz11v4";   // same as Device ID on the dashboard
+   static const char* ADMIN_PASSWORD = "12345678";          // same as the dashboard login password
+   static const char* AP_PASS        = "12345678";          // setup hotspot password
    ```
-   Write the device ID and device key down. `secrets.h` is in `.gitignore`, so it never goes to GitHub.
-4. Open `firmware/ESP32/ESP32.ino` in Arduino IDE. Board **ESP32 Dev Module**, upload speed **115200** if uploads fail.
-5. Upload. Open **Serial Monitor at 115200**. After the first minute you should see a block every 2 s that ends with a `Network :` line.
-6. First boot has no Wi-Fi: join the hotspot **Robotics Lab Safety System** (your `RGS_AP_PASS`), open **192.168.4.1**, pick your Wi-Fi.
-7. Wait for `Network : Wi-Fi ... MQTT connected`.
+   Leave them as they are for the first test (see *Change the password* below before real use).
+3. Upload. Open **Serial Monitor at 115200**. After the first minute a status block prints every 2 s, ending with a `Network :` line.
+4. First boot has no Wi-Fi: join the hotspot **Robotics Lab Safety System** (password `12345678`), open **192.168.4.1**, pick your Wi-Fi.
+5. Wait for `Network : Wi-Fi ... MQTT connected`.
 
-> If you see `MQTT NOT connected (rc -2)`, your network blocks MQTT port 1883. Try a phone hotspot.
+> `MQTT NOT connected (rc -2)` means the network blocks MQTT port 1883. Try a phone hotspot.
 
 ---
 
-## Part 2 — Firebase
+## Part 2 — Firebase (event history)
 
 ### 2.1 Create the project
-1. Go to **console.firebase.google.com** → **Create a project** (or **Add project**).
-2. Name it, e.g. `redx-lab`. Google Analytics is not needed — turn it off.
-3. Wait until the project is ready → **Continue**.
+1. Go to **console.firebase.google.com** → **Create a project**.
+2. Name it, e.g. `redx-lab`. Turn Google Analytics off (not needed) → **Create project** → **Continue**.
 
-### 2.2 Register the web app and copy the config
-1. On the project home, click the **Web** icon `</>` (**Add app → Web**).
-2. Nickname: `redx-web`. **Do not** tick Firebase Hosting (Vercel hosts the site).
-3. Click **Register app**. You will see a `firebaseConfig = { ... }` block.
-4. Open `firebase-config.js` in this repo and paste each value:
+### 2.2 Create the database
+1. Left menu **Build → Firestore Database** → **Create database**.
+2. If it asks for an edition, choose **Standard**.
+3. Location: one near you, e.g. **asia-south1 (Mumbai)** or **asia-southeast1 (Singapore)**. This cannot be changed later.
+4. Choose **Start in production mode** → **Create**.
+
+### 2.3 Publish the rules
+1. In Firestore, open the **Rules** tab.
+2. Delete everything, paste the whole content of **`firestore.rules`** from this repo → **Publish**.
+
+These rules let the dashboard **add** event records under `devices/<device-id>/events` and read them back. Nobody can edit or delete records from the website. Nothing else in the database is reachable.
+
+### 2.4 Copy the web config
+1. Project home → click the **Web** icon `</>` (**Add app → Web**).
+2. Nickname `redx-web`. **Do not** tick Firebase Hosting (Vercel hosts the site) → **Register app**.
+3. Copy the values from the `firebaseConfig = { ... }` block into **`firebase-config.js`**:
    ```js
    window.REDX_FIREBASE = {
      apiKey: "AIza....",
@@ -54,44 +63,18 @@ You will do this once, in this order:
      messagingSenderId: "1234567890",
      appId: "1:1234567890:web:abc123"
    };
-   window.REDX_DEFAULTS = { deviceId: "redx-lab-7q4m2k" };   // = RGS_DEVICE_ID from Part 1
    ```
-   These values are safe to commit — they only say *which* project to talk to. The rules in 2.4 decide who can read what.
+   These values are not secret — they only say which project to use. The rules decide what is allowed.
 
-> Lost the config later? **Project settings** (gear icon) → **General** → **Your apps** → **SDK setup and configuration** → **Config**.
+No Authentication setup is needed. You do not need to create any collection; the first event creates it.
 
-### 2.3 Turn on sign-in and create your account
-1. Left menu **Build → Authentication** → **Get started**.
-2. **Sign-in method** tab → **Email/Password** → **Enable** → **Save**. (Leave "Email link" off.)
-3. **Users** tab → **Add user** → your email + a strong password → **Add user**.
-   Add one user per lab admin. Every account gets its own private settings and history.
-4. *(Optional, recommended)* If your console shows **Settings → User actions**, untick **Enable create (sign-up)**, so only accounts you add can exist. Even without this, the rules keep every account sealed to its own data.
-
-### 2.4 Create the database and publish the rules
-1. **Build → Firestore Database** → **Create database**.
-2. If it asks for an edition, choose **Standard**.
-3. Location: pick one near you, e.g. **asia-south1 (Mumbai)** or **asia-southeast1 (Singapore)**. This cannot be changed later.
-4. Choose **Start in production mode** → **Create**.
-5. Open the **Rules** tab, delete everything, paste the whole content of **`firestore.rules`** from this repo → **Publish**.
-
-You do not need to create any collections; the app creates `users/{your uid}` on first sign-in.
-
-<details>
-<summary>Alternative: publish the rules from the terminal</summary>
-
-```bash
-npm install -g firebase-tools
-firebase login
-firebase use --add            # pick your project, alias "default"
-firebase deploy --only firestore:rules
-```
-</details>
+> Lost the config? **Project settings** (gear icon) → **General** → **Your apps** → **Config**.
 
 ---
 
 ## Part 3 — GitHub
 
-1. Create a new repository on GitHub (private or public — no secrets are inside either way).
+1. Create a new GitHub repository.
 2. Upload the repo **so that `index.html` sits at the top level**, not inside a folder:
    ```bash
    cd redx
@@ -103,48 +86,50 @@ firebase deploy --only firestore:rules
    git push -u origin main
    ```
    Or drag the folder contents into GitHub's **Add file → Upload files** page.
-3. Check on GitHub that **`firmware/ESP32/secrets.h` is NOT there**. Only `secrets.example.h` should be.
+
+> If the repository is **public**, the default password is visible to everyone (it is in `ESP32.ino`). Make the repository private, or change the password first.
 
 ---
 
 ## Part 4 — Vercel
 
 1. **vercel.com** → **Add New… → Project** → **Import** your GitHub repo.
-2. **Framework Preset: Other**. Leave **Build Command** and **Output Directory** empty. Root Directory: `./`.
+2. **Framework Preset: Other**. Leave **Build Command** and **Output Directory** empty. Root Directory `./`.
 3. **Deploy**. You get a URL like `https://redx-lab.vercel.app`.
 
-Every `git push` to `main` redeploys automatically. `.vercelignore` keeps the firmware, docs and rules off the public site — only the web app is served.
+Every `git push` to `main` redeploys automatically. `.vercelignore` keeps the firmware, docs and rules off the public site.
 
 ---
 
-## Part 5 — Allow your Vercel domain in Firebase
-
-Firebase only signs people in from domains you approve.
-
-1. Firebase console → **Authentication → Settings → Authorized domains** → **Add domain**.
-2. Add your Vercel domain **without** `https://`, e.g. `redx-lab.vercel.app`.
-3. Add your custom domain too if you connect one later.
-
-> Skipping this gives: *"This website is not in Firebase Authentication > Settings > Authorized domains."*
-
----
-
-## Part 6 — First sign-in
+## Part 5 — Open the dashboard
 
 1. Open your Vercel URL → **Open dashboard**.
-2. Enter your **email**, **password** (from 2.3) and the **device key** (`RGS_DEVICE_KEY` from Part 1).
-   Tick **Remember the device key on this browser** only on your own computer.
-3. Go to **Settings** and check **Device ID** = your `RGS_DEVICE_ID`. Name your 5 flame zones. **Save settings** — this saves to your account, so every browser you sign in from gets them.
-4. The status chips should show **Broker** and **Device** green within a few seconds.
-5. **Settings → Cloud history** should say *Synced*. Trigger a test (flame for 3 s) — the event appears in **Events** and survives a page reload or a different browser.
+2. Sign in: username **admin**, password **12345678**.
+3. **Settings → Device ID** must be `rgs-lab-dz11v4` (same as `DEVICE_ID` in `ESP32.ino`). **Demo data** must be **off**.
+4. **Settings → Cloud history** should say *Connected*.
+5. Trigger a test (hold a flame in front of the sensor for 3 s). The event appears in **Events**. Reload the page or open it on another computer — the event is still there.
+6. In the Firebase console → **Firestore Database → Data** you will see `devices / rgs-lab-dz11v4 / events / ...`. Each record holds `t` (time), `iv`, `d` (encrypted event) and `at`. The readable version is the dashboard's **Events** tab.
 
 ### Checklist
-
 - [ ] Serial Monitor: `MQTT connected -> dashboard is receiving`
 - [ ] Dashboard: Broker green, Device green, readings moving
-- [ ] Settings: Device ID matches, zones named, Cloud history *Synced*
-- [ ] Events: a test event is still there after reload
-- [ ] Firestore console → `users/<uid>/events/...` shows only `t, v, iv, d, at` (ciphertext, no readable text)
+- [ ] Settings → Cloud history: *Connected*
+- [ ] A test event survives a page reload
+- [ ] Firestore console shows the record under `devices/<device-id>/events`
+
+---
+
+## Change the password (before real use)
+
+The password is used for the dashboard login **and** to encrypt everything, so it must be changed in two places.
+
+1. **ESP32:** in `ESP32.ino` set `ADMIN_PASSWORD = "your-new-password";` and upload.
+2. **Website:** the dashboard stores only a hash of `admin:<password>`. Make the new hash:
+   - Mac / Linux: `echo -n "admin:your-new-password" | shasum -a 256`
+   - Windows PowerShell: `[BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes("admin:your-new-password"))).Replace("-","").ToLower()`
+
+   In `index.html` search for `LOGIN_HASH` and replace the long value with your new hash. Push to GitHub.
+3. Sign in with the new password. Events saved under the old password stay in Firebase but are hidden (they can only be read with the old password).
 
 ---
 
@@ -152,21 +137,17 @@ Firebase only signs people in from domains you approve.
 
 | You see | Fix |
 |---|---|
-| *Firebase is not set up yet* | `firebase-config.js` still has `PASTE_...` values — Part 2.2, then push again |
-| *Wrong email or password* | Check the user exists in Authentication → Users |
-| *Email/Password sign-in is not enabled* | Part 2.3 step 2 |
-| *...not in Authorized domains* | Part 5 |
-| *Firestore refused access. Publish firestore.rules* | Part 2.4 step 5 — the rules were not published |
-| *Wrong device key* | Must equal `RGS_DEVICE_KEY` in `secrets.h` exactly (case-sensitive) |
-| Signed in but readings never arrive | Device ID in Settings ≠ `RGS_DEVICE_ID`, or Demo data is on, or the ESP32 shows `MQTT NOT connected` |
-| Device chip says *Can't decrypt* | Device key or device ID differs between the browser and `secrets.h` |
-| Old version after a push | Hard refresh (Ctrl+Shift+R). `firebase-config.js` is served with `no-cache` |
+| Cloud history: *Not set up* | `firebase-config.js` still has `PASTE_...` values — Part 2.4, then push again |
+| Cloud history: *Firestore refused the request* | Rules not published — Part 2.3 |
+| Cloud history: *Loading history failed* | Firestore database not created (Part 2.2), or a typo in `projectId` |
+| Signed in but readings never arrive | Device ID differs from `ESP32.ino`, Demo data is on, or the ESP32 shows `MQTT NOT connected` |
+| Device chip says *Can't decrypt* | Password or device ID differs between the website and `ESP32.ino` |
+| Old version after a push | Hard refresh (Ctrl+Shift+R) |
 
 ---
 
 ## Good to know
 
-- **History is written by the browser.** The ESP32 talks only to the broker; an open dashboard tab decrypts each event and saves an encrypted copy to Firestore. Events that happen while no dashboard is open still trigger the siren and fan, but are not added to the cloud history.
-- **Changing the device key** = change `RGS_DEVICE_KEY`, upload, then sign in with the new key. Older history encrypted with the previous key stays hidden (it cannot be read without the old key).
-- **Firebase cost:** one lab stays well inside the free Spark plan (a few hundred small writes a day).
-- **Sign out** removes the device key from that browser and signs you out of Firebase.
+- **History is written by the dashboard.** The ESP32 talks only to the MQTT broker. An open dashboard tab saves each event to Firestore. Events that happen while no dashboard is open still sound the siren, but are not added to the cloud history.
+- **Clear log** on the Events page clears only that browser. To delete records from Firebase, use the Firebase console.
+- **Cost:** one lab stays well inside Firebase's free Spark plan.

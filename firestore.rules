@@ -1,32 +1,15 @@
 rules_version = '2';
 
-// RedX — Firestore security rules
-// Each signed-in account can only reach its own users/{uid} document and the
-// events under it. Nobody can list other accounts. Event contents arrive
-// already AES-256-GCM encrypted by the browser, so even this database only
-// ever holds ciphertext plus a timestamp.
+// RedX — Firestore rules: event history only, no users.
+// devices/{deviceId}/events/{eventId}
+//  - anyone may ADD a well-formed event record
+//  - records can be read (they are AES-256-GCM ciphertext + a timestamp)
+//  - nobody can edit or delete a record from the website (append-only log)
+// Delete old records yourself from the Firebase console if you need to.
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isOwner(uid) {
-      return request.auth != null && request.auth.uid == uid;
-    }
-
-    // users/{uid}: dashboard settings (no secrets)
-    function validSettings(d) {
-      return d.keys().hasOnly(['deviceId', 'broker', 'zones', 'siren', 'updatedAt', 'kc', 'kcDev'])
-        && d.keys().hasAll(['deviceId', 'broker', 'zones', 'siren', 'updatedAt'])
-        && d.deviceId is string && d.deviceId.matches('^[A-Za-z0-9_-]{3,40}$')
-        && d.broker is string && d.broker.size() <= 200 && d.broker.matches('^wss?://.+')
-        && d.zones is list && d.zones.size() == 5
-        && d.siren is bool
-        && d.updatedAt == request.time
-        && (!('kc' in d) || (d.kc is string && d.kc.size() <= 600))
-        && (!('kcDev' in d) || (d.kcDev is string && d.kcDev.size() <= 40));
-    }
-
-    // users/{uid}/events/{id}: one encrypted alarm-history entry
     function validEvent(d) {
       return d.keys().hasOnly(['t', 'v', 'iv', 'd', 'at'])
         && d.t is int && d.t > 1600000000000 && d.t < 4102444800000
@@ -36,14 +19,12 @@ service cloud.firestore {
         && d.at == request.time;
     }
 
-    match /users/{uid} {
-      allow get, delete: if isOwner(uid);
-      allow create, update: if isOwner(uid) && validSettings(request.resource.data);
-
-      match /events/{eventId} {
-        allow read, delete: if isOwner(uid);
-        allow create, update: if isOwner(uid) && eventId.size() <= 64 && validEvent(request.resource.data);
-      }
+    match /devices/{deviceId}/events/{eventId} {
+      allow read: if deviceId.matches('^[A-Za-z0-9_-]{3,40}$');
+      allow create: if deviceId.matches('^[A-Za-z0-9_-]{3,40}$')
+        && eventId.matches('^[a-f0-9]{32}$')
+        && validEvent(request.resource.data);
+      allow update, delete: if false;
     }
 
     // everything else is closed

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-labelledby="t d">
   <title id="t">How RedX data flows</title>
-  <desc id="d">Sensors feed the ESP32 rule engine. It publishes AES-256-GCM encrypted packets through the HiveMQ broker to the web app on Vercel. The web app signs in with Firebase Authentication and stores encrypted history in Cloud Firestore.</desc>
+  <desc id="d">Sensors feed the ESP32 rule engine. It publishes AES-256-GCM encrypted packets through the HiveMQ broker to the web app on Vercel. The web app saves an encrypted event history in Cloud Firestore.</desc>
   <defs>
     <style>
       .t{font:800 20px -apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;fill:#26201c}
@@ -32,7 +32,7 @@
   <g class="card d"><rect x="866" y="72" width="300" height="100" rx="16" fill="#dc2f2f"/>
     <text x="888" y="112" class="t" style="fill:#fff">Web app on Vercel</text><text x="888" y="138" class="s" style="fill:#ffe1dd">Live dashboard · commands</text><text x="888" y="158" class="s" style="fill:#ffe1dd">decrypts in your browser</text></g>
   <g class="card e"><rect x="866" y="208" width="300" height="70" rx="16" fill="#fff" stroke="#ecd9d3" stroke-width="2"/>
-    <text x="888" y="240" class="t">Firebase</text><text x="888" y="262" class="s">Auth · Firestore (encrypted history)</text></g>
+    <text x="888" y="240" class="t">Firebase</text><text x="888" y="262" class="s">Firestore · encrypted event history</text></g>
 
   <!-- moving packets -->
   <g><rect x="-8" y="-6" width="16" height="12" rx="3" fill="#f08a24"/><animateMotion dur="1.2s" repeatCount="indefinite"><mpath href="#w1"/></animateMotion></g>

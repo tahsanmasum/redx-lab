@@ -28,9 +28,8 @@
  *  the siren, LED, relay and screen keep working.
  *
  *  Everything published to the public broker is AES-256-GCM encrypted.
- *  The key is SHA-256("RGS1|" + DEVICE_ID + "|" + DEVICE_KEY), so only a
- *  dashboard that signed in with the same device key can read or command it.
- *  Your IDs and keys live in secrets.h (copy secrets.example.h), never in git.
+ *  The key is SHA-256("RGS1|" + DEVICE_ID + "|" + ADMIN_PASSWORD), so only
+ *  a dashboard that logged in with the same password can read or command it.
  *
  *  Board   : "ESP32 Dev Module" — Arduino-ESP32 core 2.0.14+ or 3.x
  *  Libs    : TFT_eSPI 2.5.43+ (configure User_Setup.h, see README)
@@ -61,21 +60,15 @@
 #include "esp_system.h"
 
 // ============================================================================
-//  CONFIG — your private values come from secrets.h (not committed to git)
+//  CONFIG — DEVICE_ID and ADMIN_PASSWORD must match index.html
 // ============================================================================
-#if __has_include("secrets.h")
-#include "secrets.h"
-#else
-#include "secrets.example.h"
-#warning "secrets.h not found - using secrets.example.h. Copy it to secrets.h and set your own keys."
-#endif
 #define FW_VERSION "2.3.0"
-static const char* DEVICE_ID      = RGS_DEVICE_ID;         // = Dashboard > Settings > Device ID
-static const char* DEVICE_KEY     = RGS_DEVICE_KEY;        // typed on the dashboard sign-in, never sent anywhere
+static const char* DEVICE_ID      = "rgs-lab-dz11v4";      // same value as DEVICE_ID in index.html
+static const char* ADMIN_PASSWORD = "12345678";            // same as the dashboard login password
 static const char* MQTT_HOST      = "broker.hivemq.com";   // HiveMQ public broker, no username/password
 static const uint16_t MQTT_PORT   = 1883;
 static const char* AP_SSID        = "Robotics Lab Safety System";
-static const char* AP_PASS        = RGS_AP_PASS;
+static const char* AP_PASS        = "12345678";
 static const char* HOSTNAME       = "roboguard-sentinel";
 
 // ============================================================================
@@ -640,7 +633,7 @@ static void printStatus(uint32_t now) {
       if (n.mqttOk) Serial.printf("Network    : Wi-Fi %s  IP %s  MQTT connected -> dashboard is receiving\n", n.ssid, n.ip);
       else Serial.printf("Network    : Wi-Fi %s  IP %s  MQTT NOT connected (rc %d) -> dashboard gets nothing\n", n.ssid, n.ip, n.mqttRc);
       break;
-    case NET_PORTAL: Serial.printf("Network    : HOTSPOT mode -> join '%s' (password = RGS_AP_PASS), open 192.168.4.1\n", AP_SSID); break;
+    case NET_PORTAL: Serial.println("Network    : HOTSPOT mode -> join 'Robotics Lab Safety System' (12345678), open 192.168.4.1"); break;
     case NET_CONNECTING: Serial.printf("Network    : connecting to %s ...\n", n.ssid); break;
     default: Serial.println("Network    : starting"); break;
   }
@@ -833,7 +826,7 @@ static void drawUi(uint32_t now) {
 //  CRYPTO — AES-256-GCM envelope {"v":1,"iv":b64(12),"d":b64(ciphertext||tag16)}
 // ============================================================================
 static void deriveKey() {
-  String m = String("RGS1|") + DEVICE_ID + "|" + DEVICE_KEY;
+  String m = String("RGS1|") + DEVICE_ID + "|" + ADMIN_PASSWORD;
   mbedtls_sha256((const unsigned char*)m.c_str(), m.length(), aesKey, 0);
 }
 

@@ -1,26 +1,19 @@
 /*
-  RedX — Firebase web config
+  RedX — Firebase config (Cloud Firestore event history only)
   ------------------------------------------------------------------
   Paste the values from Firebase console:
-    Project settings (gear icon) > General > Your apps > Web app > SDK setup and configuration > Config
+    Project settings (gear icon) > General > Your apps > Web app > Config
 
-  These values are NOT secret. Every Firebase web app ships them to the browser.
-  What keeps your data private is firestore.rules (each account can only read
-  and write its own users/{uid} document) and the device key, which never
-  leaves the browser.
+  Firebase is used only to keep the event records. There is no Firebase
+  sign-in; the dashboard login (admin) stays inside index.html.
+  Leave the PASTE_ values as they are and the dashboard still works,
+  it just keeps the event log in this browser only.
 */
 window.REDX_FIREBASE = {
-  apiKey: "PASTE_YOUR_API_KEY",
-  authDomain: "PASTE_YOUR_PROJECT_ID.firebaseapp.com",
-  projectId: "PASTE_YOUR_PROJECT_ID",
-  storageBucket: "PASTE_YOUR_PROJECT_ID.firebasestorage.app",
-  messagingSenderId: "PASTE_YOUR_SENDER_ID",
-  appId: "PASTE_YOUR_APP_ID"
-};
-
-/* First-login default only. After that the device ID is saved in your account
-   and can be changed in Dashboard > Settings. Must match RGS_DEVICE_ID in the
-   ESP32's secrets.h. */
-window.REDX_DEFAULTS = {
-  deviceId: "rgs-lab-dz11v4"
+  apiKey: "AIzaSyBOQP8UD_DajfqX5uA7pXfLRe9QqGI2BR0",
+  authDomain: "redx-lab.firebaseapp.com",
+  projectId: "redx-lab",
+  storageBucket: "redx-lab.firebasestorage.app",
+  messagingSenderId: "468875981964",
+  appId: "1:468875981964:web:fa074540f429805ac2b7a9"
 };
